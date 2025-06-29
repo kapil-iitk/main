@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Kapil Saraswat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      font-family: 'Merriweather', serif;
+      margin: 0;
+      padding: 0;
+      background-color: #fcfcfc;
+      color: #333;
+
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+
+    header {
+      display: flex;
+      align-items: center;
+      padding: 30px 20px;
+      border-bottom: 1px solid #ccc;
+      background: white;
+    }
+    header img {
+      border-radius: 50%;
+      width: 150px;
+      height: 150px;
+      margin-right: 30px;
+      object-fit: cover;
+    }
+    header div {
+      flex: 1;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2.2em;
+    }
+    header p {
+      margin: 5px 0;
+      font-size: 1em;
+      color: #555;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      padding: 15px;
+      background-color: #eee;
+      border-top: 1px solid #ccc;
+      border-bottom: 1px solid #ccc;
+    }
+    nav a {
+      text-decoration: none;
+      color: #444;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    main {
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 0 20px;
+flex: 1;
+  text-align: left;
+    }
+    section {
+      margin-bottom: 50px;
+      display: none;
+    }
+    section:target {
+      display: block;
+    }
+    h2 {
+      border-bottom: 2px solid #ccc;
+      padding-bottom: 5px;
+      margin-bottom: 20px;
+      color: #870000;
+      text-transform: uppercase;
+      font-size: 1.3em;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.9em;
+      padding: 30px 10px;
+      border-top: 1px solid #ccc;
+      color: #777;
+    }
+
+
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  header > div {
+    width: 100%;
+    text-align: center;
+  }
+
+  header img {
+    margin: 0 auto 15px;
+  }
+
+  header h1 {
+    font-size: 1.5em;
+  }
+
+  nav {
+    flex-wrap: wrap;
+    font-size: 0.95em;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  main {
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+
+  footer {
+    font-size: 0.85em;
+    padding: 15px 10px;
+  }
+
+  /* Make social icons stack or wrap */
+  header div > div {
+    justify-content: center !important;
+    flex-wrap: wrap;
+  }
+
+  /* Shrink social icon size */
+  header div a img {
+    height: 16px !important;
+  }
+
+  /* CURAJ logo centered and resized */
+  header > div:last-child {
+    margin-left: 0;
+    margin-top: 15px;
+  }
+
+  header > div:last-child img {
+    height: 100px;
+    margin: 0 auto;
+  }
+}
+
+
+
+
+.heading-with-logo {
+  display: flex;
+  align-items: center;  /* vertically center */
+  gap: 10px;            /* space between logo and text */
+  margin-bottom: 0.5em; /* optional spacing below heading */
+}
+
+.logo {
+  width: 80px;      /* adjust size as needed */
+  height: auto;
+  display: block;
+}
+
+.mobile-nav-toggle {
+  display: none;
+  font-size: 1.8em;
+  padding: 10px 20px;
+  cursor: pointer;
+  background-color: #eee;
+  border-bottom: 1px solid #ccc;
+}
+
+@media (max-width: 768px) {
+  nav#navbar {
+    display: none;
+    flex-direction: column;
+    padding: 10px 0;
+  }
+
+  .mobile-nav-toggle {
+    display: block;
+  }
+
+  nav#navbar a {
+    padding: 10px 15px;
+    display: block;
+    border-top: 1px solid #ccc;
+  }
+}
+
+
+  </style>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const hash = window.location.hash;
+      const sections = document.querySelectorAll('main section');
+
+      sections.forEach(section => {
+        section.style.display = 'none';
+      });
+
+      if (hash && document.querySelector(hash)) {
+        document.querySelector(hash).style.display = 'block';
+      } else {
+        document.querySelector('#about').style.display = 'block';
+      }
+
+      window.addEventListener('hashchange', () => {
+        const activeHash = window.location.hash;
+        sections.forEach(section => {
+          section.style.display = 'none';
+        });
+        if (activeHash && document.querySelector(activeHash)) {
+          document.querySelector(activeHash).style.display = 'block';
+        }
+      });
+    });
+  </script>
+</head>
+<body>
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: white; flex-wrap: nowrap;">
+
+  <!-- Left: Photo and Info -->
+  <div style="display: flex; align-items: center; flex-grow: 1; min-width: 0;">
+    <img 
+      src="6.jpg" 
+      alt="Dr. Kapil Saraswat" 
+      style="border-radius: 50%; height: 150px; width: 150px; margin-right: 20px; object-fit: cover; flex-shrink: 0;"
+    />
+    <div style="min-width: 0;">
+      <h1 style="margin: 0 0 8px 0;">Dr. Kapil Saraswat</h1>
+      <p style="margin: 0 0 4px 0;">
+        Assistant Professor <br> Electronics and Communication Engineering,<br>
+        Central University of Rajasthan, Ajmer
+      </p>
+      <p style="margin: 0 0 8px 0;">kapil.iitk@hotmail.com | +91-7579088301</p>
+      <div style="display: flex; gap: 10px;">
+        <a href="https://scholar.google.com" target="_blank" title="Google Scholar" rel="noopener noreferrer">
+          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/googlescholar.svg" alt="Google Scholar" style="height: 18px; width: auto;">
+        </a>
+        <a href="https://github.com" target="_blank" title="GitHub" rel="noopener noreferrer">
+          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/github.svg" alt="GitHub" style="height: 18px; width: auto;">
+        </a>
+        <a href="https://www.linkedin.com" target="_blank" title="LinkedIn" rel="noopener noreferrer">
+          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/linkedin.svg" alt="LinkedIn" style="height: 18px; width: auto;">
+        </a>
+        <a href="https://www.researchgate.net" target="_blank" title="ResearchGate" rel="noopener noreferrer">
+          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/researchgate.svg" alt="ResearchGate" style="height: 18px; width: auto;">
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: CURAJ Logo -->
+  <div style="margin-left: 20px; flex-shrink: 0;">
+    <img src="curaj_logo.gif" alt="Central University of Rajasthan Logo" style="height: 150px; width: auto;">
+  </div>
+
+</header>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Hamburger Button -->
+<div class="mobile-nav-toggle" onclick="toggleMenu()">☰</div>
+
+<nav id="navbar">
+  <a href="#about">Bio</a>
+  <a href="#teaching">Teaching</a>
+  <a href="#research">Research</a>
+  <a href="#publications">Publications</a>
+  <a href="#projects">Projects</a>
+  <a href="#activities">Activities</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+
+<main>
+  <section id="about">
+    <h2>About Dr. Kapil Saraswat</h2>
+    <p>Dr. Saraswat holds a Ph.D. in Electrical Engineering from IIT Kanpur (2019), an M.Tech. in RF and Microwave Engineering from IIT Roorkee, and a B.Tech. in Electronics and Communication Engineering from GEC Bikaner. His research focuses on advanced antenna designs, electromagnetic modeling, and computational techniques.</p>
+    <p>He is passionate about mentoring students and driving innovation in RF technologies and embedded systems, and actively contributes to research in AI-enhanced EM modeling and metasurface-based antenna solutions.</p>
+  </section>
+
+  <section id="teaching">
+
+
+<h2>Experience</h2>
+
+
+
+<div class="heading-with-logo">
+  <img src="curaj_logo.gif" alt="CU Rajasthan Logo" class="logo" />
+  <div class="text-content">
+    <h3>Assistant Professor</h3>
+    <p>Electronics and Communication Engineering<br>
+       Central University of Rajasthan, Ajmer <br>
+       March 30, 2020 – Present
+    </p>
+  </div>
+</div>
+
+<h4>Subject taught</h4>
+<ul>
+  <li>Digital Signal Processing (UG) (2022–23)</li>
+  <li>Microwave Engineering (UG) (2021–22, 2022–23)</li>
+  <li>Control System Engineering (UG) (2021–22, 2023–24)</li>
+  <li>Embedded Systems and Microcontroller (UG) (2023–24, 2024–25)</li>
+  <li>Antenna and Wave Propagation (UG) (2021–22, 2022–23, 2023–24, 2024–25)</li>
+  <li>Signal and System (Theory and Lab) (UG) (2020–21 to 2024–25)</li>
+  <li>Circuit Theory and Network Analysis (UG) (2020–21 to 2024–25)</li>
+  <li>Electromagnetic Wave and Transmission Line (UG) (2020–21 to 2024–25)</li>
+  <li>Electronic Circuit Design Workshop (UG) (2020–21 to 2023–24)</li>
+  <li>Cyber Physical Systems (Theory and Lab) (PG) (2020–21)</li>
+  <li>Foundation of Embedded Systems (Theory and Lab) (PG) (2020–21)</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h4>Administrative Responsibility</h4>
+
+<h5>Departmental Level</h5>
+<ul>
+  <li>Coordinator, B.Tech. Orientation Program (2022)</li>
+  <li>Coordinator (Department of ECE), IQAC and NAAC (2021-22, 2022-23, 2023-24, 2024-25)</li>
+  <li>Exam Coordinator (Department of ECE) (2021-22, 2022-23, 2023-24, 2024-25)</li>
+  <li>Member, PhD admission committee (ECE Department) (2022-23, 2023-24, 2024-25)</li>
+  <li>Lab in-charge (ECE Computer Lab, PCB Lab, Microwave Lab, Antenna Lab)</li>
+  <li>Member, Department Purchase Committee (2020-21 to 2024-25)</li>
+  <li>M.Tech (Cyber Physical System) Syllabus design</li>
+  <li>B.Tech (Electronics and Communication Engineering) Syllabus design</li>
+  <li>M.Tech Lab Development (CPS): Embedded System Lab (ARM), IoT Lab, CPS Lab</li>
+  <li>B.Tech Lab Development (ECE): Embedded System Lab (8051 and AVR), Microwave Lab, Antenna & Wave Propagation Lab, Signal and System Lab, DSP Lab, 1st Year Workshop</li>
+</ul>
+
+<h5>University Level</h5>
+<ul>
+  <li>Coordinator, International Student Cell (ISC) (2022-23, 2023-24, 2024-25)</li>
+  <li>Member, Innovation and Startup Cell (2022-24)</li>
+  <li>Member, E-waste Management Committee (2022-23)</li>
+  <li>Member, Installation and commissioning of sputtering unit (2022-24)</li>
+  <li>Member, Committee to design, build, and operate Type-IV data center (2021, 2022)</li>
+  <li>Member, Establishment of Digital Assessment Center at Central University of Rajasthan (2022-23)</li>
+  <li>Member, IPBX Installation Committee (June 2020)</li>
+  <li>Member, University Network Committee (2020-21 to 2022-23)</li>
+  <li>Volunteer, Non-teaching staff recruitment (Document verification and skill test) (August 2020)</li>
+  <li>CUCET-2020 Observer (Bikaner Center) (18-20 September 2020)</li>
+  <li>Member, CUCET Examination Committee (2020, 2021)</li>
+  <li>Member, Procurement of batteries for UPSs (University-wide) (2021)</li>
+  <li>Member, Installation and commissioning of studio theatre for TLC, CURaj (2021)</li>
+  <li>ACBs (Sub-station 19.1, 19.2, and 20.7) Maintenance Committee (2021)</li>
+  <li>Member, PhD Admission Committee 2020-21 (External member, Management Department)</li>
+  <li>Member, PhD Admission Committee 2021-22 (External member, Physics Department)</li>
+</ul>
+
+
+
+
+<div class="heading-with-logo">
+  <img src="iitk.jpg" alt="IIT Kanpur" class="logo" />
+  <div class="text-content">
+    <h3>Senior Research Fellow</h3>
+    <p>Electrical Engineering<br>
+       Indian Institute of Technology Kanpur <br>
+       September 2019 – March 2020
+    </p>
+  </div>
+</div>
+
+<p><strong>Project:</strong> Ku-K-Ka band phased array antenna for SATCOM on-the-move applications</p>
+
+
+<div class="heading-with-logo">
+  <img src="iitk.jpg" alt="IIT Kanpur" class="logo" />
+  <div class="text-content">
+    <h3>Teaching Assistant</h3>
+    <p>RF and Microwave Engineering<br>
+       Indian Institute of Technology Kanpur <br>
+       July 2013 – August 2019
+    </p>
+  </div>
+</div>
+
+<ul>
+  <li>Introduction to Electronics (<strong>Tutor</strong>, UG, ESC 201)</li>
+  <li>Introduction to Electronics (<strong>Lab Tutor</strong>, UG, ESC 201)</li>
+  <li>Electromagnetic Theory (<strong>Tutor</strong>, UG, EE 340)</li>
+  <li>Microwave Measurements and Design (<strong>Tutor</strong>, PG, EE 647)</li>
+  <li>Advanced Electromagnetic Theory (PG, EE 640)</li>
+  <li>Antenna Analysis and Synthesis (PG, ESC 642)</li>
+  <li>Antennas and Propagation (UG, EE 442)</li>
+  <li>Electrical Engineering Lab-I (UG, ESC 381)</li>
+  <li>Development of automated antenna measurement system (TA, Antenna Lab)</li>
+</ul>
+
+
+<div class="heading-with-logo">
+  <img src="iitr.png" alt="IIT Roorkee" class="logo" />
+  <div class="text-content">
+    <h3>Teaching Assistant</h3>
+    <p>RF and Microwave Engineering<br>
+       Indian Institute of Technology Roorkee <br>
+       July 2011 – June 2013
+    </p>
+  </div>
+</div>
+<ul>
+  <li>Computational Methods for Electromagnetics (PG)</li>
+  <li>Electromagnetic Field Theory (UG)</li>
+</ul>
+
+
+
+  </section>
+
+  <section id="research" style="text-align: left;">
+    <h2>Research Interests</h2>
+    <ul>
+      <li>Circularly Polarized and Reconfigurable Antennas</li>
+      <li>Characteristic Mode Analysis</li>
+      <li>Computational Electromagnetics (FDTD, MoM, FEM)</li>
+      <li>AI/ML in Electromagnetics and RF Design</li>
+      <li>Metamaterials and Programmable Metasurfaces</li>
+      <li>Embedded Systems and RF Circuits</li>
+    </ul>
+  </section>
+
+  <section id="publications">
+    <ul>
+<h2>Journals</h2>
+<ol>
+  <li>Meha Agrawal, Trivesh Kumar, <strong>Kapil Saraswat</strong>, “A Substrate Integrated Waveguide Based Wideband Circularly Polarized Slot Antenna Using Parasitic Square Patch Array”, <em>Journal of Electromagnetic Waves and Applications</em>, Vol. 38, No. 14, pp. 1605-1620, 2024 (<a href="https://doi.org/10.1080/09205071.2024.2385503" target="_blank">DOI: 10.1080/09205071.2024.2385503</a>) (IF: 1.2)</li>
+
+  <li>Meha Agrawal, Trivesh Kumar, <strong>Kapil Saraswat</strong>, “A Compact Half-Mode Substrate Integrated Waveguide Based Dual-Wideband Antenna”, <em>Wireless Personal Communications</em>, Vol. 136, pp. 1283–1296, 2024 (<a href="https://doi.org/10.1007/s11277-024-11345-3" target="_blank">DOI: 10.1007/s11277-024-11345-3</a>) (IF: 1.9)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>Dual-band Polarization Reconfigurable Grounded Fractal Slot Antenna</em>,” <em>IET Microwaves, Antennas &amp; Propagation</em>, Vol. 14, No. 14, pp. 1786-1790, 2020 (<a href="https://doi.org/10.1049/iet-map.2020.0542" target="_blank">DOI: 10.1049/iet-map.2020.0542</a>) (IF: 1.1)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>A Dual Band Circularly Polarized 45° Rotated Rectangular Slot Antenna with Parasitic Patch</em>,” <em>AEU-International Journal of Electronics and Communications</em>, Vol. 123, 153260, 2020 (<a href="https://doi.org/10.1016/j.aeue.2020.153260" target="_blank">DOI: 10.1016/j.aeue.2020.153260</a>) (IF: 3.0)</li>
+
+  <li><strong>Kapil Saraswat</strong>, Trivesh Kumar, A. R. Harish, “<em>A Corrugated G-Shaped Grounded Ring Slot Antenna for Wideband Circular Polarization</em>,” <em>International Journal of Microwave and Wireless Technologies</em>, Vol. 12, No. 5, pp. 431-436, June 2020 (<a href="https://doi.org/10.1017/S1759078719001624" target="_blank">DOI: 10.1017/S1759078719001624</a>) (IF: 1.4)</li>
+
+  <li>Ashok Kumar, Rashmi Kumari, <strong>Kapil Saraswat</strong>, Arjun Kumar, “<em>Wideband Circularly Polarized Parasitic Patches Loaded Coplanar Waveguide-Fed Square Slot Antenna with Grounded Strips and Slots for Wireless Communication Systems</em>,” <em>AEU-International Journal of Electronics and Communications</em>, Vol. 114, pp. 153011, Feb. 2020 (<a href="https://doi.org/10.1016/j.aeue.2019.153011" target="_blank">DOI: 10.1016/j.aeue.2019.153011</a>) (IF: 3.0)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>A Polarization Reconfigurable Discontinuous Ring Dipole Antenna</em>,” <em>Microwave and Optical Technology Letters</em>, Vol. 62, No. 1, pp. 363-370, January 2020 (<a href="https://doi.org/10.1002/mop.32015" target="_blank">DOI: 10.1002/mop.32015</a>) (IF: 1.0)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>Flexible dual-band dual-polarized CPW fed monopole antenna with discrete frequency reconfigurability</em>,” <em>IET Microwaves, Antennas &amp; Propagation</em>, Vol. 13, No. 12, pp. 2053–2060, October 2019 (<a href="https://doi.org/10.1049/iet-map.2018.5711" target="_blank">DOI: 10.1049/iet-map.2018.5711</a>) (IF: 1.1)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>A polarization and band reconfigurable cross slot antenna for multiband application</em>,” <em>International Journal of Microwave and Wireless Technologies</em>, Vol. 11, No. 10, pp. 1054–1060, December 2019 (<a href="https://doi.org/10.1017/S1759078719000758" target="_blank">DOI: 10.1017/S1759078719000758</a>) (IF: 1.4)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>A CPW fed Tilted-Fractal inspired Slot Antenna for Wideband Circular Polarization</em>,” <em>Microwave and Optical Technology Letters</em>, Vol. 61, No. 6, pp. 1607–1611, June 2019 (<a href="https://doi.org/10.1002/mop.31759" target="_blank">DOI: 10.1002/mop.31759</a>) (IF: 1.0)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>A Wideband Polarization Reconfigurable Isosceles Trapezoidal Monopole Antenna</em>,” <em>International Journal of RF and Microwave Computer-Aided Engineering</em>, Vol. 29, No. 4, e21602, April 2019 (<a href="https://doi.org/10.1002/mmce.21602" target="_blank">DOI: 10.1002/mmce.21602</a>) (IF: 1.528)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>Dual Band Circularly Polarized CPW-Fed SRR Loaded Gshaped Slot Antenna with Wide Frequency Ratio</em>,” <em>IET Microwaves, Antennas &amp; Propagation</em>, Vol. 12, No. 12, pp. 1920–1925, October 2018 (<a href="https://doi.org/10.1049/iet-map.2018.0173" target="_blank">DOI: 10.1049/iet-map.2018.0173</a>) (IF: 1.1)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>A polarization reconfigurable CPW fed monopole antenna with L-shaped parasitic element</em>,” <em>International Journal of RF and Microwave Computer-Aided Engineering</em>, Vol. 28, No. 2, February 2018 (<a href="https://doi.org/10.1002/mmce.21285" target="_blank">DOI: 10.1002/mmce.21285</a>) (IF: 1.528)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>Analysis of Wideband Circularly Polarized Ring Slot Antenna Using Characteristics Mode for Bandwidth Enhancement</em>,” <em>International Journal of RF and Microwave Computer-Aided Engineering</em>, Vol. 28, No. 2, February 2018 (<a href="https://doi.org/10.1002/mmce.21186" target="_blank">DOI: 10.1002/mmce.21186</a>) (IF: 1.528)</li>
+
+  <li>Trivesh Kumar, <strong>Kapil Saraswat*</strong>, A. R. Harish, “<em>Offset-Fed Trapezoidal Monopole Antenna for Broadband Circular Polarization</em>,” <em>International Journal of RF and Microwave Computer-Aided Engineering</em>, Vol. 27, No. 2, February 2017 (<a href="https://doi.org/10.1002/mmce.21063" target="_blank">DOI: 10.1002/mmce.21063</a>) (<em>*Corresponding author</em>) (IF: 1.528)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “<em>Split Ring Loaded Monopole Antenna</em>,” <em>IET Microwaves, Antennas &amp; Propagation</em>, Vol. 10, No. 4, pp. 420–425 (<a href="https://doi.org/10.1049/iet-map.2015.0256" target="_blank">DOI: 10.1049/iet-map.2015.0256</a>) (IF: 1.1)</li>
+</ol>
+
+
+
+<h2>Conference Publications</h2>
+
+<h3><strong><em>Indexed</em></strong></h3>
+<ol>
+  <li>R Robinson, Sachin Mittal, <strong>Kapil Saraswat</strong>, Manoj Singh Parihar, Trivesh Kumar, “A Y-Shaped Dielectric Resonator Antenna Excited With a Microstrip-Fed Aperture For Multiband Circular Polarization,” <em>2024 IEEE Microwaves, Antennas, and Propagation Conference (MAPCON), Hyderabad, India</em>, 09–13 December 2024 (DOI: <a href="https://doi.org/10.1109/MAPCON61407.2024.10922864">10.1109/MAPCON61407.2024.10922864</a>)</li>
+
+  <li>Saurabh Shukla, <strong>Kapil Saraswat</strong>, A. R. Harish, “Performance Evaluation of an In-house Developed Characteristic Mode Analysis Tool,” <em>2022 IEEE International Symposium on Antennas and Propagation and USNC-URSI Radio Science Meeting, Denver</em>, 10–15 July 2022 (DOI: <a href="https://doi.org/10.1109/AP-S/USNC-URSI47032.2022.9886219">10.1109/AP-S/USNC-URSI47032.2022.9886219</a>)</li>
+
+  <li>Saurabh Shukla, <strong>Kapil Saraswat</strong>, A. R. Harish, “Knot as Antennas: A Brief Review,” <em>2022 IEEE International Symposium on Antennas and Propagation and USNC-URSI Radio Science Meeting, Denver</em>, 10–15 July 2022 (DOI: <a href="https://doi.org/10.1109/AP-S/USNC-URSI47032.2022.9886690">10.1109/AP-S/USNC-URSI47032.2022.9886690</a>)</li>
+
+  <li>Meha Agrawal, <strong>Kapil Saraswat</strong>, Trivesh Kumar, “Half Mode SIW Constituted Cavity Backed Dual Frequency Dual Polarized Slot Antenna,” <em>2022 6<sup>th</sup> International Conference on Convergence of Technology (I2CT), Pune, India</em>, 7–8 April 2022 (DOI: <a href="https://doi.org/10.1109/I2CT54291.2022.9824803">10.1109/I2CT54291.2022.9824803</a>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, Trivesh Kumar, “Design and CM Analysis of Fractal Inspired Frequency Reconfigurable Antenna for RFID Application,” <em>11<sup>th</sup> IEEE International Conference on RFID Technology and Applications (IEEE RFID-TA 2021), New Delhi, India</em>, 6–8 October 2021 (DOI: <a href="https://doi.org/10.1109/RFID-TA53372.2021.9617333">10.1109/RFID-TA53372.2021.9617333</a>)</li>
+
+  <li>Meha Agrawal, <strong>Kapil Saraswat</strong>, Trivesh Kumar, “Wideband Substrate Integrated Waveguide based Dual-Polarized Antenna for Satellite Applications in Ku-Band,” <em>6<sup>th</sup> International Conference on Micro-Electronics, Electromagnetics and Telecommunications (ICMEET - 2021), Bhubaneswar, India</em>, 27–28 August 2021 (<strong>Best Paper Award</strong>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, Trivesh Kumar, “Characteristic Mode Analysis of Koch Fractal Dipole Antenna,” <em>2<sup>nd</sup> International Conference on Electronics and Sustainable Communication Systems (ICESC 2021), Coimbatore, India</em>, 4–6 August 2021 (DOI: <a href="https://doi.org/10.1109/ICESC51422.2021.9532726">10.1109/ICESC51422.2021.9532726</a>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “A HIS Backed Band-Reconfigurable Antenna,” <em>IEEE Asia-Pacific Microwave Conference (APMC 2020), Hong Kong</em>, 8–11 December 2020 (DOI: <a href="https://doi.org/10.1109/APMC47863.2020.9331347">10.1109/APMC47863.2020.9331347</a>)</li>
+
+  <li>Saurabh Shukla, <strong>Kapil Saraswat</strong>, A. R. Harish, “Characteristics Mode Analysis of H-Shaped Patch Antenna,” <em>IEEE 7<sup>th</sup> Uttar Pradesh Section International Conference on Electrical, Electronics and Computer Engineering (UPCON 2020), Allahabad, INDIA</em>, 27–29 November 2020 (DOI: <a href="https://doi.org/10.1109/UPCON50219.2020.9376399">10.1109/UPCON50219.2020.9376399</a>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “Discontinuous Annular Ring Monopole Antenna for Circular Polarization,” <em>Indian Conference on Antennas & Propagation (InCAP2019), Ahmedabad, India</em>, 19–22 December 2019 (DOI: <a href="https://doi.org/10.1109/InCAP47789.2019.9134566">10.1109/InCAP47789.2019.9134566</a>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “Frequency and Band Reconfigurable Circularly Polarized Square Ring Slot Monopole Antenna,” <em>IEEE Indian Conference on Antennas and Propagation (InCAP 2018), Hyderabad, INDIA</em>, 16–19 December 2018 (DOI: <a href="https://doi.org/10.1109/INCAP.2018.8770903">10.1109/INCAP.2018.8770903</a>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “Single Feed Dual Polarized Crossed Slot Antenna for Tri-Band Operation,” <em>International Symposium on Antennas and Propagation (ISAP 2018), Busan, South Korea</em>, 23–26 October 2018</li>
+
+  <li><strong>Kapil Saraswat</strong>, Abhishek Kumar Awasthi, A. R. Harish, “A Fishing Hook Shaped Dipole Antenna for Broadband Circular Polarization,” <em>International Conference of Microwave and Photonics (ICMAP - 2018), Dhanbad</em>, 9–11 February 2018 (DOI: <a href="https://doi.org/10.1109/ICMAP.2018.8354557">10.1109/ICMAP.2018.8354557</a>)</li>
+
+  <li>Abhishek Kumar Awasthi, <strong>Kapil Saraswat</strong>, A. R. Harish, “Analysis of Infinite Array of Finite Feed Gap Dipole Antenna Placed Over a Reflector,” <em>International Conference of Microwave and Photonics (ICMAP - 2018), Dhanbad</em>, 9–11 February 2018 (DOI: <a href="https://doi.org/10.1109/ICMAP.2018.8354556">10.1109/ICMAP.2018.8354556</a>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “An Asymmetrically-Scaled-Rotated Microstrip Antenna for Conical-Beam Radiation,” <em>IEEE Applied Electromagnetics Conference (AEMC - 2017), Aurangabad</em>, 19–23 December 2017 (DOI: <a href="https://doi.org/10.1109/AEMC.2017.8325717">10.1109/AEMC.2017.8325717</a>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “CPW Fed Wideband Circularly Polarized Monopole Antenna,” <em>IEEE Asia-Pacific Microwave Conference (APMC - 2016), New Delhi</em>, 5–9 December 2016 (DOI: <a href="https://doi.org/10.1109/APMC.2016.7931459">10.1109/APMC.2016.7931459</a>)</li>
+
+  <li><strong>Kapil Saraswat</strong>, A. R. Harish, “CPW Fed Circularly Polarized Hexagonal Slot Antenna,” <em>International Conference on Emerging Trends in Communication Technologies (ICETCT 2016)</em>, 18–19 November 2016 (DOI: <a href="https://doi.org/10.1109/ETCT.2016.7882974">10.1109/ETCT.2016.7882974</a>)</li>
+</ol>
+
+
+<h3><strong><em>Non-indexed</em></strong></h3>
+<ol>
+    <li>Aayushi Garg, <strong>Kapil Saraswat</strong>, Rajan Singh, Yugandhar Bitla, “A wide-band and polarization-independent metamaterial absorber based on VO<sub>2</sub>-SiO<sub>2</sub>-Au”, <em>ICAS 2025, Cluster University of Jammu, India</em>, 19-20 March 2025.</li>
+    <li><strong>Kapil Saraswat</strong>, “Patch Antenna Designing with Matlab and Interface with IE3D”, <em>ICMARS-2010</em>, 14-17 December 2010.</li>
+    <!-- Continue adding all non-indexed items... -->
+</ol>
+
+
+
+
+
+
+
+    </ul>
+  </section>
+
+  <section id="projects">
+<h2>Funded Projects</h2>
+<ol>
+  <li>
+    <strong>UGC Start-up Grant (Main PI)</strong> <br>
+    <strong>Title:</strong> A high impedance surface backed polarization reconfigurable antenna for NavIC application<br>
+    <strong>Budget:</strong> ₹10,00,000 INR
+  </li>
+</ol>
+
+<h2>Lab Developed (at CU Rajasthan)</h2>
+<ol>
+  <li><strong>PCB Design and Fabrication Lab</strong> (B.Tech. ECE)</li>
+  <li><strong>Microwave Technique and Theory Lab</strong> (B.Tech. ECE)</li>
+  <li><strong>Antenna and Wave Propagation Lab</strong> (B.Tech. ECE)</li>
+  <li><strong>Microcontroller and Embedded System Lab (8051)</strong> (B.Tech. ECE and BME)</li>
+  <li><strong>Analog and Digital Communication Lab</strong> (B.Tech. ECE)</li>
+  <li><strong>Signal and System Lab (Matlab)</strong> (B.Tech. ECE)</li>
+  <li><strong>Digital Signal Processing Lab (Matlab)</strong> (B.Tech. ECE)</li>
+  <li><strong>Optical Fibre Communication Lab</strong> (B.Tech. ECE)</li>
+  <li><strong>Embedded System Lab</strong> (M.Tech. CPS)</li>
+</ol>
+
+<h2>Patents / Copyright</h2>
+<ol>
+  <li>
+    <strong>Characteristic Mode Analysis Tool (Software)</strong> <br>
+    <strong>Registration No:</strong> SW-14839/2021 <br>
+    A C++ based code is developed for characteristic mode analysis. The input parameters and mesh file are accessed via a GUI, and the eigenvalues, characteristic angle, and modal significance are calculated and plotted. The executable (v2.0) can be downloaded from <a href="https://sourceforge.net/projects/characteristics-mode-analysis/" target="_blank" style="color:red;"> here
+    </a>.
+  </li>
+</ol>
+
+  </section>
+
+  <section id="activities">
+
+<h2>FDP/Workshop Organized</h2>
+<ul>
+  <li>One week Faculty Development Program on “Recent Trends in Scientific Programming using MATLAB” organized by Department of Electronics and Communication Engineering at <em>Central University of Rajasthan, Ajmer</em>, from 26 February 2024 to 1 March 2024.</li>
+  <li>One day Workshop on “Design and Simulation of Integrated Circuits using Cadence EDA Tool” organized by Department of Electronics and Communication Engineering at <em>Central University of Rajasthan, Ajmer</em>, September 13, 2023.</li>
+  <li>One day workshop on “Hands on training in electronics circuit design and PCB fabrication”, organized by Department of Electronics and Communication Engineering at <em>Central University of Rajasthan, Ajmer</em>, May 6, 2023.</li>
+</ul>
+
+<h2>Invited Talk</h2>
+<ul>
+  <li>One week Online Faculty Development Programme (FDP) on "The Impact of Emerging Technologies on Society" (December 11–15, 2023) by Govt. Women Engineering College, Ajmer under Rajasthan Higher and Technical Education Quality Improvement Scheme (RHTEQIS). <br>
+      <strong>Expert talk:</strong> "In-House Developed Characteristic Mode Analysis Tool for the Teaching and Research in Antenna Design and Development," Morning Session, 12 December 2023.</li>
+  
+  <li>Six weeks Online Summer Internship Program on "Recent Trends of RF Technology (Simulation and Fabrication)" (June 21–July 30, 2021) by Sant Longowal Institute of Engineering & Technology, Longowal, Punjab. <br>
+      <strong>Expert talk:</strong> "Design and analysis of circularly polarized antennas: a systematic approach," Morning Session, 20 July 2021.</li>
+  
+  <li>Online expert lecture on "Circularly Polarized Antennas: Design and Analysis" by IEEE Student Branch, Government Women Engineering College Ajmer, Rajasthan. <br>
+      <strong>Session:</strong> Afternoon, 17 March 2021.</li>
+  
+  <li>Two week online Faculty Development Programme (FDP) on "Recent trends in communication, networking and computing paradigms" (7–18 September 2020) by University College of Engineering & Technology, Bikaner (Rajasthan) under TEQIP-3. <br>
+      <strong>Expert talk:</strong> "Polarization and Band Reconfigurable Antennas for Smart Communication," Afternoon Session, 16 September 2020.</li>
+  
+  <li>Two day TEQIP-3 workshop on “Microwave and Remote Sensing”, at <em>Government Engineering College, Bikaner, Rajasthan</em>, November 4–5, 2019. <br>
+      <strong>Expert talk:</strong> "Wideband Circularly Polarized Antennas," Afternoon Session, 5 November 2019.</li>
+</ul>
+
+<h2>FDP/Induction/Refresher Course Attended</h2>
+
+<h3>Year 2025</h3>
+<ul>
+  <li>One Week "NEP 2020 and its Implementation (CURAJT-1)", by National Institute of Technical Teachers Training and Research (NITTR), Bhopal and Central University Rajasthan, 28 Apr – 2 May 2025.</li>
+</ul>
+
+<h3>Year 2024</h3>
+<ul>
+  <li>One Week "IPR & Patenting (NC-CUR-32)", by National Institute of Technical Teachers Training and Research (NITTR), Bhopal and Central University Rajasthan, 23–27 Sep, 2024.</li>
+</ul>
+
+<h3>Year 2022</h3>
+<ul>
+  <li>Two Weeks "Online Interdisciplinary Refresher Course on Academic Writing and Research", by Teaching Learning Centre, Tezpur University (Under PMMMNMTT Scheme, Ministry of Education, Govt. of India), 16–30 May 2022 (Grade obtained: <strong>A+</strong>).</li>
+</ul>
+
+<h3>Year 2021</h3>
+<ul>
+  <li>Four Weeks "Online Induction Training Program for Faculty Members of HEIs", by Central University of Rajasthan, Ajmer, 20 Jan – 16 Feb, 2021 (Grade obtained: <strong>A+</strong>).</li>
+</ul>
+
+<h3>Year 2020</h3>
+<ul>
+  <li>Five day FDP on "Internet of Things" (<em>App. No: 1584202706</em>) by NITTTR, Chennai under AICTE Training and Learning (ATAL) Academy, September 2020 (No: ATAL/2020/1599067415).</li>
+  <li>Five day FDP on "Flexible and Wearable Antennas: Recent Advancements, Fabrication Techniques and Applications" (<em>App. No: 1584082901</em>) by NITTTR, Chandigarh under AICTE Training and Learning (ATAL) Academy, October 2020 (No: ATAL/2020/1599067077).</li>
+  <li>Five day FDP on "Electromagnetics to 5G" by BIET Jhansi under TEQIP-3, September 2020.</li>
+</ul>
+
+
+<h2>Awards and Grants</h2>
+<ul>
+  <li>Recipient of Institute Fellowship IIT Kanpur (MHRD, India) for PhD (2013–2019)</li>
+  <li>Recipient of Institute Scholarship IIT Roorkee for M.Tech. (2011–2013)</li>
+  <li>Recipient of Institute Travel Grant for international conference (2018)</li>
+  <li>Recipient of Institute Travel Grant for national conference (2016, 2017, and 2018)</li>
+  <li><strong>Academic Excellence Award</strong>: (IV, VI, and VII semester, B.E.)</li>
+  <li>Best paper award: “National Symposium in Instrument” (NSI-32) organized by IISc Bangalore</li>
+  <li>Best paper award: “Radio Science-2007” (for session 4 and 5)</li>
+</ul>
+
+<h2>Professional Activities</h2>
+<p><strong>IEEE Execom Member</strong><br>
+IEEE APS Chapter Jaipur (2021, 2022, 2023, 2024, 2025)</p>
+
+<p><strong>IEEE Ambassador</strong><br>
+IEEEXtreme Ambassador 13.0 (2019)</p>
+
+<p><strong>Chapter Chair</strong><br>
+IEEE MTTs Student Branch Chapter, IIT Kanpur (2017–2018)</p>
+
+<p><strong>Student Branch Chair</strong><br>
+IEEE Student Branch, IIT Kanpur (2015–2017)</p>
+
+<p><strong>Website Developer</strong><br>
+IEEE MTTs Student Branch Chapter, IIT Kanpur (2015)</p>
+
+<p><strong>Student Committee</strong><br>
+“Student poster presentation contest-2013” IEEE MTT SBC, IIT Roorkee (2013)</p>
+
+<p><strong>Student Convener and Web-admin</strong><br>
+“National Workshop on Microwave Sciences-2008”, Govt. Engineering College Bikaner (2008)</p>
+
+<h3>Reviewer (Journal)</h3>
+<ul>
+  <li>IEEE Access</li>
+  <li>IET Electronic Letters</li>
+  <li>IET Microwaves, Antennas &amp; Propagation</li>
+  <li>Microwave and Optical Technology Letters (Wiley)</li>
+  <li>AEU - International Journal of Electronics and Communications (Elsevier)</li>
+  <li>International Journal of RF and Microwave Computer-Aided Engineering (Wiley)</li>
+  <li>International Journal of Microwave and Wireless Technologies (Cambridge University Press)</li>
+  <li>IETE Technical Review</li>
+  <li>Waves in Random and Complex Media</li>
+</ul>
+
+<h3>Reviewer (Conference/Proceedings)</h3>
+<ul>
+  <li>IEEE MAPCON 2024</li>
+  <li>MAC-2024</li>
+  <li>“Manak” DST Inspire Award (2020, 2021, 2022, 2023, 2024)</li>
+  <li>Materials Today: Proceedings</li>
+  <li>
+    Optical and Wireless Technologies 
+    (<a href="https://link.springer.com/content/pdf/bfm%3A978-981-15-2926-9%2F1.pdf" target="_blank">
+      OWT-2019, OWT-2020, OWT-2021
+    </a>)
+  </li>
+  <li>SciPy 2018, SciPy 2020 (Top Reviewer)</li>
+</ul>
+
+<h3>Conference Committee Member</h3>
+<ul>
+  <li><strong>Technical Committee Member</strong>, 2<sup>nd</sup> International Conference on Advances in Materials Science, Communication and Microelectronics (ICAMCM-2022), 17–18 June 2022</li>
+  <li><strong>Technical Committee Member</strong>, International Conference on Advances in Materials Science, Communication and Microelectronics (ICAMCM-2021), 19–20 February 2021</li>
+  <li><strong>Chair, Hospitality Committee</strong>, 5<sup>th</sup> International Conference on Optical &amp; Wireless Technologies (OWT-2021), 9–10 October 2021</li>
+</ul>
+
+<h2>Professional Membership</h2>
+<p><strong>Member</strong><br>
+<em>Institute for Electrical and Electronics Engineers</em> (<strong>IEEE</strong>)</p>
+
+<ul>
+  <li>IEEE Antennas and Propagation Society (APS)</li>
+  <li>Microwave Theory and Techniques Society (MTT-s)</li>
+  <li>Electronic Design Automation Society (EDA) (2014–2021)</li>
+  <li>Young Professionals (YP)</li>
+  <li>Systems Council (SC)</li>
+</ul>
+
+<p><strong>Member</strong>, Special Interest Group on Theory of Characteristic Modes (<strong>SIG TCM</strong>)</p>
+
+<p><strong>Student Member</strong>, Antenna Measurement Techniques Association (<strong>AMTA</strong>) (2015–2019)</p>
+
+
+
+
+
+
+
+
+
+
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p><strong>Email:</strong> kapil.iitk@hotmail.com</p>
+    <p><strong>Phone:</strong> +91-7579088301</p>
+    <p><strong>Address:</strong><br>
+    Department of Electronics and Communication Engineering,<br>
+    Central University of Rajasthan, Bandarsindri, Ajmer, Rajasthan, India</p>
+  </section>
+</main>
+
+<footer>
+  &copy; 2025 Dr. Kapil Saraswat
+</footer>
+
+
+<script>
+  function toggleMenu() {
+    const nav = document.getElementById('navbar');
+    nav.style.display = (nav.style.display === 'flex' || nav.style.display === 'block') ? 'none' : 'flex';
+  }
+</script>
+
+</body>
+</html>
