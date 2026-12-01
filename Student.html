@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b63">
+  <title>Student Attendance Dashboard</title>
+  <style>
+    :root {
+      --navy:#173b63; --blue:#2563eb; --ink:#172033; --muted:#64748b;
+      --line:#e2e8f0; --page:#f3f6fb; --green:#15803d; --red:#b91c1c;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+    .topbar{background:var(--navy);color:#fff;padding:22px 16px}
+    .topbar-inner,main{width:min(100% - 28px,960px);margin:0 auto}
+    h1{font-size:clamp(1.35rem,4vw,1.9rem);margin:0}
+    .subtitle{color:#dbeafe;margin:5px 0 0;font-size:.94rem}
+    main{padding:22px 0 42px}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 20px rgba(15,23,42,.04);margin-bottom:16px}
+    .form-grid{display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px;align-items:end}
+    label{display:block;font-weight:650;font-size:.9rem;margin-bottom:7px}
+    input,select,button{width:100%;min-height:46px;border-radius:10px;font:inherit}
+    input,select{border:1px solid #cbd5e1;background:#fff;padding:10px 12px;color:var(--ink)}
+    input:focus,select:focus{outline:3px solid #bfdbfe;border-color:var(--blue)}
+    button{border:0;padding:10px 18px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}
+    .hint,.muted{color:var(--muted);font-size:.84rem}
+    .status{margin-top:12px;font-size:.9rem;color:var(--muted);min-height:1.3em}
+    .status.error{color:var(--red)} .status.success{color:var(--green)}
+    .summary-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+    h2{font-size:1.08rem;margin:0 0 12px}
+    .student-name{font-weight:750;color:var(--navy);overflow-wrap:anywhere}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+    .metric{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff}
+    .metric .value{display:block;font-size:clamp(1.35rem,4vw,1.9rem);font-weight:750;letter-spacing:-.03em}
+    .metric .label{color:var(--muted);font-size:.82rem;margin-top:2px}
+    .course-progress{margin-top:14px}
+    .progress-top{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;margin-bottom:6px}
+    .track{height:9px;background:#e8edf5;border-radius:99px;overflow:hidden}
+    .fill{height:100%;background:var(--green);border-radius:99px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.9rem}
+    th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+    th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+    .present{color:var(--green);font-weight:700}.absent{color:var(--red);font-weight:700}
+    .empty{text-align:center;color:var(--muted);padding:24px 10px}
+    .footnote{font-size:.8rem;color:var(--muted);margin:12px 2px 0}
+    .hidden{display:none!important}
+    .section-title{margin-bottom:10px}
+    @media(max-width:700px){
+      .form-grid{grid-template-columns:1fr}
+      .cards{grid-template-columns:repeat(2,1fr)}
+      .panel{padding:15px;border-radius:14px}
+      main{padding-top:15px}
+    }
+    @media print{
+      body{background:#fff}.topbar{background:#fff;color:#000;padding-left:0}
+      .subtitle{color:#444}.search-panel,.footnote{display:none!important}
+      main{width:100%}.panel{box-shadow:none;break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Student Attendance Dashboard</h1>
+      <p class="subtitle">Check your course-wise attendance record</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel search-panel" aria-label="Attendance search">
+      <div class="form-grid">
+        <div>
+          <label for="roll">Student Roll Number</label>
+          <input id="roll" type="text" placeholder="e.g. 2024BTECE001"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </div>
+        <div>
+          <label for="course">Course Code</label>
+          <select id="course" disabled>
+            <option value="">Loading course codes…</option>
+          </select>
+        </div>
+        <div><button id="viewBtn" type="button" disabled>View Attendance</button></div>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">Loading attendance records from Google Sheets…</div>
+      <p class="hint">Select a course after the course list has loaded. Course codes are read automatically from the attendance sheet.</p>
+    </section>
+
+    <section id="result" class="hidden" aria-live="polite">
+      <div class="panel">
+        <div class="summary-head">
+          <div>
+            <h2>Attendance Summary</h2>
+            <div class="student-name" id="studentLabel"></div>
+            <div class="muted" id="courseLabel"></div>
+          </div>
+          <div class="muted" id="lastUpdated"></div>
+        </div>
+        <div class="cards">
+          <div class="metric"><span class="value" id="totalClasses">0</span><div class="label">Total Classes</div></div>
+          <div class="metric"><span class="value" id="attended">0</span><div class="label">Classes Attended</div></div>
+          <div class="metric"><span class="value" id="missed">0</span><div class="label">Classes Missed</div></div>
+          <div class="metric"><span class="value" id="percentage">0%</span><div class="label">Attendance</div></div>
+        </div>
+        <div class="course-progress">
+          <div class="progress-top"><strong>Attendance percentage</strong><strong id="progressText">0%</strong></div>
+          <div class="track"><div id="progressFill" class="fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="section-title">Class-wise Attendance History</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Class</th><th>Date &amp; Time</th><th>Attendance</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+        <div id="historyEmpty" class="empty hidden">No class sessions found for this course.</div>
+        <p class="footnote">Rows submitted for the same course within a 5-minute window are combined into one class. The student is marked present if their roll number appears in at least one submission in that window.</p>
+      </div>
+    </section>
+
+    <p class="footnote">Attendance is calculated from the published Google Sheet. If a recent submission is missing, wait briefly and refresh the page.</p>
+  </main>
+
+<script>
+"use strict";
+
+/*
+ * Published Google Sheets CSV source.
+ * If you republish the sheet with a new URL, replace the URL below.
+ */
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRfAQTOiMue6ee8WOUibfV57SaGATKO0V1L-JE3v1WEMmer-jzGoyK5Zo_9XzrxDNhRSmpkDbiwfhO8/pub?gid=134539792&single=true&output=csv";
+const GROUPING_WINDOW_MS = 5 * 60 * 1000;
+
+let sessionsByCourse = new Map();
+let courseCodes = [];
+
+const $ = id => document.getElementById(id);
+const statusEl = $("status");
+
+function setStatus(message, kind = "") {
+  statusEl.textContent = message;
+  statusEl.className = "status" + (kind ? " " + kind : "");
+}
+
+/* CSV parser supporting quoted cells, commas inside quotes and escaped quotes. */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else {
+          quoted = false;
+        }
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"' && cell.length === 0) {
+      quoted = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n") {
+      row.push(cell);
+      if (row.some(value => value.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else if (ch !== "\r") {
+      cell += ch;
+    }
+  }
+
+  row.push(cell);
+  if (row.some(value => value.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+/* Parse dates like 11/30/2026 2:57:03, as well as ISO-style dates. */
+function parseTimestamp(value) {
+  const s = String(value || "").trim();
+  if (!s) return null;
+
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+  if (m) {
+    let month = Number(m[1]) - 1;
+    let day = Number(m[2]);
+    const year = Number(m[3]);
+    let hour = Number(m[4]);
+    const minute = Number(m[5]);
+    const second = Number(m[6] || 0);
+    const meridiem = (m[7] || "").toUpperCase();
+    if (meridiem === "PM" && hour < 12) hour += 12;
+    if (meridiem === "AM" && hour === 12) hour = 0;
+    const d = new Date(year, month, day, hour, minute, second);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  // Fallback for timestamps such as 2026-11-30T14:57:03.
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function normalizeHeader(value) {
+  return String(value || "").replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+}
+
+function splitStudentTags(value) {
+  return String(value || "")
+    .split(",")
+    .map(s => s.trim().toUpperCase())
+    .filter(Boolean);
+}
+
+function buildSessions(rows) {
+  if (!rows.length) throw new Error("The published CSV contains no data.");
+
+  const headers = rows[0].map(normalizeHeader);
+  const timestampIndex = headers.indexOf("timestamp");
+  const courseIndex = headers.indexOf("coursecode");
+  const facultyIndex = headers.indexOf("facultyid");
+  const studentIndex = headers.indexOf("studenttag");
+
+  const missing = [];
+  if (timestampIndex < 0) missing.push("Timestamp");
+  if (courseIndex < 0) missing.push("Course Code");
+  if (facultyIndex < 0) missing.push("Faculty ID");
+  if (studentIndex < 0) missing.push("Student Tag");
+  if (missing.length) {
+    throw new Error("Required column(s) not found: " + missing.join(", ") +
+      ". Please check the first row of the published sheet.");
+  }
+
+  const records = [];
+  for (const row of rows.slice(1)) {
+    const course = String(row[courseIndex] || "").trim().toUpperCase();
+    const timestamp = parseTimestamp(row[timestampIndex]);
+    if (!course || !timestamp) continue;
+
+    records.push({
+      course,
+      faculty: String(row[facultyIndex] || "").trim(),
+      timestamp,
+      students: splitStudentTags(row[studentIndex])
+    });
+  }
+
+  if (!records.length) {
+    throw new Error("No valid attendance rows were found. Check the timestamp format and sheet data.");
+  }
+
+  records.sort((a, b) => a.timestamp - b.timestamp);
+
+  const byCourse = new Map();
+  for (const record of records) {
+    if (!byCourse.has(record.course)) byCourse.set(record.course, []);
+    byCourse.get(record.course).push(record);
+  }
+
+  const result = new Map();
+
+  for (const [course, courseRecords] of byCourse.entries()) {
+    const sessions = [];
+
+    for (const record of courseRecords) {
+      const current = sessions[sessions.length - 1];
+
+      /*
+       * Fixed-window grouping: a row joins the current session only if it
+       * falls no more than 5 minutes after that session's FIRST timestamp.
+       * This avoids chaining submissions into a much longer session.
+       */
+      if (current && (record.timestamp - current.startTime) <= GROUPING_WINDOW_MS) {
+        current.students = new Set([...current.students, ...record.students]);
+        current.faculties.add(record.faculty);
+        current.rowCount += 1;
+        if (record.timestamp < current.endTime) current.endTime = record.timestamp;
+      } else {
+        sessions.push({
+          startTime: record.timestamp,
+          endTime: record.timestamp,
+          students: new Set(record.students),
+          faculties: new Set([record.faculty]),
+          rowCount: 1
+        });
+      }
+    }
+
+    result.set(course, sessions);
+  }
+
+  return result;
+}
+
+async function loadAttendance() {
+  $("viewBtn").disabled = true;
+  $("course").disabled = true;
+  setStatus("Loading attendance records from Google Sheets…");
+
+  try {
+    const response = await fetch(CSV_URL, { cache: "no-store" });
+    if (!response.ok) throw new Error("Google Sheets returned HTTP " + response.status + ".");
+    const csvText = await response.text();
+
+    if (!csvText || !csvText.trim()) throw new Error("The CSV response is empty.");
+
+    const rows = parseCSV(csvText);
+    sessionsByCourse = buildSessions(rows);
+    courseCodes = [...sessionsByCourse.keys()].sort((a, b) => a.localeCompare(b));
+
+    const select = $("course");
+    select.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select a course";
+    select.appendChild(placeholder);
+
+    for (const code of courseCodes) {
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = code;
+      select.appendChild(option);
+    }
+
+    select.disabled = false;
+    $("viewBtn").disabled = false;
+    setStatus(`Loaded ${courseCodes.length} course(s) and ${[...sessionsByCourse.values()].reduce((n, s) => n + s.length, 0)} class session(s).`, "success");
+  } catch (error) {
+    console.error(error);
+    setStatus("Unable to load attendance data. " + error.message +
+      " If this page is opened locally or the browser blocks the request, check the published CSV link and try again from GitHub Pages.", "error");
+  }
+}
+
+function formatDate(date) {
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit", month: "short", year: "numeric"
+  }).format(date);
+}
+
+function formatTime(date) {
+  return new Intl.DateTimeFormat("en-IN", {
+    hour: "2-digit", minute: "2-digit", hour12: true
+  }).format(date);
+}
+
+function showAttendance() {
+  const roll = $("roll").value.trim().toUpperCase();
+  const course = $("course").value;
+
+  if (!roll) {
+    setStatus("Please enter your student roll number.", "error");
+    $("roll").focus();
+    return;
+  }
+  if (!course) {
+    setStatus("Please select a course code.", "error");
+    $("course").focus();
+    return;
+  }
+
+  const sessions = sessionsByCourse.get(course) || [];
+  const attendedSessions = sessions.filter(session => session.students.has(roll));
+  const total = sessions.length;
+  const attended = attendedSessions.length;
+  const missed = total - attended;
+  const percentage = total ? (attended / total) * 100 : 0;
+  const pctText = percentage.toFixed(2).replace(/\.00$/, "") + "%";
+
+  $("studentLabel").textContent = roll;
+  $("courseLabel").textContent = "Course: " + course;
+  $("totalClasses").textContent = total;
+  $("attended").textContent = attended;
+  $("missed").textContent = missed;
+  $("percentage").textContent = pctText;
+  $("progressText").textContent = pctText;
+  $("progressFill").style.width = percentage + "%";
+  $("lastUpdated").textContent = "Checked: " + new Date().toLocaleString();
+
+  const body = $("historyBody");
+  body.innerHTML = "";
+
+  sessions.forEach((session, index) => {
+    const isPresent = session.students.has(roll);
+    const tr = document.createElement("tr");
+
+    const classCell = document.createElement("td");
+    classCell.textContent = String(index + 1);
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = formatDate(session.startTime) + " · " + formatTime(session.startTime);
+
+    const statusCell = document.createElement("td");
+    statusCell.textContent = isPresent ? "Present" : "Absent";
+    statusCell.className = isPresent ? "present" : "absent";
+
+    tr.append(classCell, dateCell, statusCell);
+    body.appendChild(tr);
+  });
+
+  $("historyEmpty").classList.toggle("hidden", sessions.length !== 0);
+  $("result").classList.remove("hidden");
+
+  if (total === 0) {
+    setStatus("No class sessions are available for " + course + ".", "error");
+  } else {
+    setStatus("Attendance calculated for " + roll + " in " + course + ".", "success");
+  }
+}
+
+$("viewBtn").addEventListener("click", showAttendance);
+$("roll").addEventListener("keydown", event => {
+  if (event.key === "Enter") showAttendance();
+});
+$("course").addEventListener("change", () => {
+  $("result").classList.add("hidden");
+});
+
+loadAttendance();
+</script>
+</body>
+</html>
