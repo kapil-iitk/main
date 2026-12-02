@@ -1,0 +1,1347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Attendance Dashboard</title>
+
+<style>
+:root {
+    --primary: #174a7e;
+    --primary-light: #eaf2fa;
+    --background: #f4f6f9;
+    --border: #dce2e9;
+    --text: #253247;
+    --muted: #667085;
+    --critical: #c62828;
+    --warning: #d97706;
+    --good: #16834a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+.container {
+    max-width: 1450px;
+    margin: auto;
+}
+
+header {
+    background: var(--primary);
+    color: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    margin: 0 0 7px;
+    font-size: 25px;
+}
+
+header p {
+    margin: 0;
+    opacity: .9;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.035);
+}
+
+.panel h2 {
+    margin: 0 0 15px;
+    font-size: 19px;
+    color: var(--primary);
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+label {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+input, select, button {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input, select {
+    min-width: 180px;
+    background: white;
+}
+
+button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover { opacity: .88; }
+
+button.secondary {
+    background: #536579;
+}
+
+button.green {
+    background: #16834a;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#status {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.error { color: var(--critical) !important; }
+.success { color: var(--good) !important; }
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.metric {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    background: white;
+}
+
+.metric .number {
+    font-size: 27px;
+    font-weight: bold;
+    color: var(--primary);
+    margin-bottom: 5px;
+}
+
+.metric .caption {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid var(--border);
+    text-align: center;
+    white-space: nowrap;
+}
+
+th {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: bold;
+}
+
+td.left, th.left { text-align: left; }
+
+.category {
+    font-weight: bold;
+    border-radius: 4px;
+    padding: 4px 7px;
+    display: inline-block;
+}
+
+.critical {
+    color: var(--critical);
+    background: #fdeaea;
+}
+
+.warning {
+    color: var(--warning);
+    background: #fff3df;
+}
+
+.satisfactory {
+    color: var(--good);
+    background: #e5f5eb;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.hidden { display: none !important; }
+
+.section-note {
+    color: var(--muted);
+    font-size: 13px;
+    margin: -5px 0 14px;
+}
+
+.report-heading {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.report-heading h2 {
+    color: #111;
+    margin-bottom: 5px;
+}
+
+.report-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 13px;
+}
+
+.signatures {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 65px;
+    gap: 60px;
+}
+
+.signature {
+    width: 35%;
+    text-align: center;
+    border-top: 1px solid #222;
+    padding-top: 8px;
+    font-size: 13px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 25px 0 10px;
+}
+
+@media (max-width: 600px) {
+    body { padding: 10px; }
+    header h1 { font-size: 21px; }
+    input, select { width: 100%; }
+    .field { width: 100%; }
+    .controls button { width: 100%; }
+}
+
+@page {
+    size: A4 landscape;
+    margin: 9mm;
+}
+
+@media print {
+    body {
+        background: white;
+        padding: 0;
+        margin: 0;
+        color: black;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    #printArea, #printArea * {
+        visibility: visible;
+    }
+
+    #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    #printArea table {
+        font-size: 8px;
+        width: 100%;
+    }
+
+    #printArea th, #printArea td {
+        padding: 4px 3px;
+        white-space: normal;
+    }
+
+    #printArea th {
+        background: #e9e9e9 !important;
+        color: black !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .signatures {
+        break-inside: avoid;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>Faculty Attendance Dashboard</h1>
+    <p>Course-wise attendance monitoring and attendance register generation</p>
+</header>
+
+<section class="panel no-print">
+    <h2>Faculty Login / Data Access</h2>
+
+    <div class="controls">
+        <div class="field">
+            <label for="facultyId">Faculty ID</label>
+            <input id="facultyId" type="text"
+                   placeholder="Enter Faculty ID">
+        </div>
+
+        <button id="loadButton" onclick="loadDashboard()">
+            Load Dashboard
+        </button>
+
+        <button class="secondary" onclick="refreshData()">
+            Refresh Data
+        </button>
+    </div>
+
+    <div id="status">Enter your Faculty ID to load attendance data.</div>
+</section>
+
+<div id="dashboard" class="hidden">
+
+    <section class="panel">
+        <h2>Faculty Overview</h2>
+        <div class="cards">
+            <div class="metric">
+                <div class="number" id="totalCourses">0</div>
+                <div class="caption">Assigned Courses</div>
+            </div>
+
+            <div class="metric">
+                <div class="number" id="totalSessions">0</div>
+                <div class="caption">Total Class Sessions</div>
+            </div>
+
+            <div class="metric">
+                <div class="number" id="totalStudents">0</div>
+                <div class="caption">Unique Student-Course Records</div>
+            </div>
+
+            <div class="metric">
+                <div class="number" id="overallAverage">0%</div>
+                <div class="caption">Average Attendance</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Overall Attendance Distribution</h2>
+        <div class="cards">
+            <div class="metric">
+                <div class="number" id="criticalCount">0</div>
+                <div class="caption">Critical: Below 70%</div>
+            </div>
+
+            <div class="metric">
+                <div class="number" id="warningCount">0</div>
+                <div class="caption">Warning: 70% to below 75%</div>
+            </div>
+
+            <div class="metric">
+                <div class="number" id="satisfactoryCount">0</div>
+                <div class="caption">Satisfactory: 75% and above</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Course-wise Summary</h2>
+        <div class="table-wrap">
+            <table id="courseSummary">
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Classes</th>
+                        <th>Students</th>
+                        <th>Below 70%</th>
+                        <th>70% to below 75%</th>
+                        <th>75% and above</th>
+                        <th>Average Attendance</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Short Attendance Report</h2>
+        <p class="section-note">
+            Attendance is calculated separately for each student and course.
+        </p>
+
+        <div class="controls no-print">
+            <div class="field">
+                <label for="courseFilter">Course</label>
+                <select id="courseFilter" onchange="renderStudentReport()">
+                    <option value="ALL">All Courses</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="categoryFilter">Attendance Category</label>
+                <select id="categoryFilter" onchange="renderStudentReport()">
+                    <option value="ALL">All Categories</option>
+                    <option value="Critical">Critical: Below 70%</option>
+                    <option value="Warning">Warning: 70% to below 75%</option>
+                    <option value="Satisfactory">Satisfactory: 75% and above</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="studentFilter">Student Roll Number</label>
+                <input id="studentFilter" type="text"
+                       placeholder="Search roll number"
+                       oninput="renderStudentReport()">
+            </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:15px">
+            <table id="studentReport">
+                <thead>
+                    <tr>
+                        <th>Student Roll Number</th>
+                        <th>Course Code</th>
+                        <th>Attended</th>
+                        <th>Total Classes</th>
+                        <th>Attendance (%)</th>
+                        <th>Category</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <p id="reportCount" class="muted"></p>
+    </section>
+
+    <section class="panel no-print">
+        <h2>Generate Attendance Register</h2>
+
+        <div class="controls">
+            <div class="field">
+                <label for="registerCourse">Select Course</label>
+                <select id="registerCourse"></select>
+            </div>
+
+            <button class="green" onclick="generateRegister()">
+                Generate Register
+            </button>
+
+            <button onclick="window.print()">
+                Print / Save as PDF
+            </button>
+        </div>
+
+        <p class="section-note" style="margin-top:12px">
+            Select a course and generate its complete class-wise attendance
+            register. Use the browser print dialog and choose Save as PDF.
+        </p>
+    </section>
+
+    <section id="printArea" class="panel hidden">
+        <div class="report-heading">
+            <h2>STUDENT ATTENDANCE REGISTER</h2>
+            <div id="registerTitle"></div>
+        </div>
+
+        <div class="report-meta">
+            <span id="registerFaculty"></span>
+            <span id="registerDate"></span>
+        </div>
+
+        <div class="table-wrap">
+            <table id="registerTable"></table>
+        </div>
+
+        <div class="signatures">
+            <div class="signature">
+                Faculty Signature
+            </div>
+            <div class="signature">
+                Head of Department
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    Faculty Attendance Dashboard | Data source: Published Google Sheets CSV
+</footer>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CONFIGURATION
+   ========================================================= */
+
+const CSV_URL =
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vRfAQTOiMue6ee8WOUibfV57SaGATKO0V1L-JE3v1WEMmer-jzGoyK5Zo_9XzrxDNhRSmpkDbiwfhO8/pub?gid=134539792&single=true&output=csv";
+
+const SESSION_WINDOW_MS = 5 * 60 * 1000;
+
+let sourceRows = [];
+let courseData = new Map();
+let currentFaculty = "";
+let dashboardLoaded = false;
+
+
+/* =========================================================
+   CSV PARSER
+   Handles quoted fields and commas inside quoted fields.
+   ========================================================= */
+
+function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+
+        if (ch === '"') {
+            if (inQuotes && text[i + 1] === '"') {
+                field += '"';
+                i++;
+            } else {
+                inQuotes = !inQuotes;
+            }
+        }
+        else if (ch === "," && !inQuotes) {
+            row.push(field);
+            field = "";
+        }
+        else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+            if (ch === "\r" && text[i + 1] === "\n") i++;
+
+            row.push(field);
+
+            if (row.some(value => value.trim() !== "")) {
+                rows.push(row);
+            }
+
+            row = [];
+            field = "";
+        }
+        else {
+            field += ch;
+        }
+    }
+
+    row.push(field);
+
+    if (row.some(value => value.trim() !== "")) {
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+
+/* =========================================================
+   HEADER NORMALIZATION
+   ========================================================= */
+
+function normalizeHeader(value) {
+    return String(value || "")
+        .replace(/^\uFEFF/, "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s_-]+/g, "");
+}
+
+
+/* =========================================================
+   TIMESTAMP PARSER
+   Supports Google Sheets timestamps such as:
+   11/30/2026 2:57:03
+   ========================================================= */
+
+function parseTimestamp(value) {
+    if (!value) return null;
+
+    const s = String(value).trim();
+
+    // Month/day/year, with optional time and AM/PM.
+    const match = s.match(
+        /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?$/i
+    );
+
+    if (match) {
+        const month = Number(match[1]);
+        const day = Number(match[2]);
+        const year = Number(match[3]);
+
+        let hour = Number(match[4] || 0);
+        const minute = Number(match[5] || 0);
+        const second = Number(match[6] || 0);
+        const ampm = (match[7] || "").toUpperCase();
+
+        if (ampm === "PM" && hour < 12) hour += 12;
+        if (ampm === "AM" && hour === 12) hour = 0;
+
+        const date = new Date(year, month - 1, day, hour, minute, second);
+
+        if (
+            date.getFullYear() !== year ||
+            date.getMonth() !== month - 1 ||
+            date.getDate() !== day
+        ) {
+            return null;
+        }
+
+        return date;
+    }
+
+    // Fallback for other browser-recognized date formats.
+    const fallback = new Date(s);
+
+    if (Number.isNaN(fallback.getTime())) return null;
+
+    return fallback;
+}
+
+
+function formatDate(date) {
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+    });
+}
+
+
+function formatDateTime(date) {
+    return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+
+/* =========================================================
+   LOAD CSV DATA
+   ========================================================= */
+
+async function fetchAttendanceData() {
+    setStatus("Downloading attendance data...", false);
+
+    const response = await fetch(CSV_URL + "&_=" + Date.now(), {
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error("Unable to download CSV. HTTP " + response.status);
+    }
+
+    const csvText = await response.text();
+
+    if (!csvText.trim()) {
+        throw new Error("The published CSV is empty.");
+    }
+
+    const parsed = parseCSV(csvText);
+
+    if (parsed.length < 2) {
+        throw new Error("No attendance records found in the CSV.");
+    }
+
+    const headers = parsed[0].map(normalizeHeader);
+
+    const timestampIndex = headers.indexOf("timestamp");
+    const courseIndex = headers.indexOf("coursecode");
+    const facultyIndex = headers.indexOf("facultyid");
+    const studentIndex = headers.indexOf("studenttag");
+
+    if (
+        timestampIndex < 0 ||
+        courseIndex < 0 ||
+        facultyIndex < 0 ||
+        studentIndex < 0
+    ) {
+        throw new Error(
+            "Required columns not found. Expected: Timestamp, Course Code, Faculty ID, Student Tag."
+        );
+    }
+
+    const records = [];
+
+    for (let i = 1; i < parsed.length; i++) {
+        const row = parsed[i];
+
+        const timestamp = parseTimestamp(row[timestampIndex]);
+        const course = String(row[courseIndex] || "").trim().toUpperCase();
+        const faculty = String(row[facultyIndex] || "").trim();
+        const studentField = String(row[studentIndex] || "").trim();
+
+        if (!timestamp || !course) continue;
+
+        const students = studentField
+            .split(",")
+            .map(s => s.trim())
+            .filter(Boolean);
+
+        records.push({
+            timestamp,
+            course,
+            faculty,
+            students
+        });
+    }
+
+    if (records.length === 0) {
+        throw new Error("No valid attendance records could be read.");
+    }
+
+    sourceRows = records;
+}
+
+
+/* =========================================================
+   BUILD COURSE DATA AND SESSIONS
+   ========================================================= */
+
+function buildCourseData() {
+    courseData = new Map();
+
+    // Create one course object for each course in the source data.
+    for (const row of sourceRows) {
+        if (!courseData.has(row.course)) {
+            courseData.set(row.course, {
+                course: row.course,
+                facultyIds: new Set(),
+                rows: [],
+                sessions: [],
+                students: new Set()
+            });
+        }
+
+        const course = courseData.get(row.course);
+
+        if (row.faculty) {
+            course.facultyIds.add(row.faculty);
+        }
+
+        course.rows.push(row);
+
+        for (const student of row.students) {
+            course.students.add(student);
+        }
+    }
+
+    // Build sessions independently for each course.
+    for (const course of courseData.values()) {
+        const sortedRows = [...course.rows].sort(
+            (a, b) => a.timestamp - b.timestamp
+        );
+
+        let currentSession = null;
+
+        for (const row of sortedRows) {
+            const timestamp = row.timestamp.getTime();
+
+            // Fixed window: compare against the FIRST row of the session.
+            // Do not extend the window when another submission arrives.
+            if (
+                !currentSession ||
+                timestamp - currentSession.anchorTime > SESSION_WINDOW_MS
+            ) {
+                currentSession = {
+                    anchorTime: timestamp,
+                    date: row.timestamp,
+                    students: new Set(),
+                    submissions: 0
+                };
+
+                course.sessions.push(currentSession);
+            }
+
+            currentSession.submissions++;
+
+            for (const student of row.students) {
+                currentSession.students.add(student);
+            }
+        }
+    }
+}
+
+
+/* =========================================================
+   FACULTY COURSE FILTERING
+   A faculty member is associated with a course if their ID
+   appears in at least one row for that course.
+   ========================================================= */
+
+function getFacultyCourses(facultyId) {
+    const result = [];
+
+    for (const course of courseData.values()) {
+        if (course.facultyIds.has(facultyId)) {
+            result.push(course);
+        }
+    }
+
+    return result.sort((a, b) =>
+        a.course.localeCompare(b.course)
+    );
+}
+
+
+/* =========================================================
+   ATTENDANCE CALCULATIONS
+   ========================================================= */
+
+function getStudentStats(course) {
+    const result = [];
+
+    const students = [...course.students].sort((a, b) =>
+        a.localeCompare(b, undefined, { numeric: true })
+    );
+
+    for (const student of students) {
+        let attended = 0;
+
+        for (const session of course.sessions) {
+            if (session.students.has(student)) {
+                attended++;
+            }
+        }
+
+        const total = course.sessions.length;
+        const missed = total - attended;
+        const percentage = total > 0 ? (attended / total) * 100 : 0;
+
+        result.push({
+            student,
+            course: course.course,
+            attended,
+            missed,
+            total,
+            percentage,
+            category: getCategory(percentage)
+        });
+    }
+
+    return result;
+}
+
+
+function getCategory(percentage) {
+    if (percentage < 70) return "Critical";
+    if (percentage < 75) return "Warning";
+    return "Satisfactory";
+}
+
+
+function categoryHTML(category) {
+    const cssClass = category.toLowerCase();
+
+    return `<span class="category ${cssClass}">${category}</span>`;
+}
+
+
+function formatPercentage(value) {
+    return value.toFixed(2) + "%";
+}
+
+
+/* =========================================================
+   LOAD DASHBOARD
+   ========================================================= */
+
+async function loadDashboard() {
+    const facultyId = document.getElementById("facultyId")
+        .value.trim();
+
+    if (!facultyId) {
+        setStatus("Please enter your Faculty ID.", true);
+        return;
+    }
+
+    const button = document.getElementById("loadButton");
+    button.disabled = true;
+
+    try {
+        await fetchAttendanceData();
+
+        buildCourseData();
+
+        currentFaculty = facultyId;
+
+        const courses = getFacultyCourses(currentFaculty);
+
+        if (courses.length === 0) {
+            dashboardLoaded = false;
+            document.getElementById("dashboard").classList.add("hidden");
+            setStatus(
+                "No courses found for Faculty ID: " + facultyId,
+                true
+            );
+            return;
+        }
+
+        dashboardLoaded = true;
+
+        document.getElementById("dashboard").classList.remove("hidden");
+
+        populateCourseFilters(courses);
+        renderOverview(courses);
+        renderCourseSummary(courses);
+        renderStudentReport();
+
+        document.getElementById("printArea").classList.add("hidden");
+
+        setStatus(
+            "Data loaded successfully. Faculty ID: " +
+            facultyId +
+            " | Courses: " +
+            courses.length +
+            " | Source records: " +
+            sourceRows.length,
+            false,
+            true
+        );
+
+    } catch (error) {
+        dashboardLoaded = false;
+        document.getElementById("dashboard").classList.add("hidden");
+        setStatus(error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+async function refreshData() {
+    if (!currentFaculty) {
+        setStatus("Enter Faculty ID and load the dashboard first.", true);
+        return;
+    }
+
+    await loadDashboard();
+}
+
+
+/* =========================================================
+   COURSE FILTERS
+   ========================================================= */
+
+function populateCourseFilters(courses) {
+    const courseFilter = document.getElementById("courseFilter");
+    const registerCourse = document.getElementById("registerCourse");
+
+    courseFilter.innerHTML = '<option value="ALL">All Courses</option>';
+    registerCourse.innerHTML = "";
+
+    for (const course of courses) {
+        const option1 = document.createElement("option");
+        option1.value = course.course;
+        option1.textContent = course.course;
+        courseFilter.appendChild(option1);
+
+        const option2 = document.createElement("option");
+        option2.value = course.course;
+        option2.textContent = course.course;
+        registerCourse.appendChild(option2);
+    }
+}
+
+
+/* =========================================================
+   FACULTY OVERVIEW
+   ========================================================= */
+
+function renderOverview(courses) {
+    let totalSessions = 0;
+    let totalStudentCourseRecords = 0;
+    let attendanceSum = 0;
+    let attendanceCount = 0;
+
+    let critical = 0;
+    let warning = 0;
+    let satisfactory = 0;
+
+    for (const course of courses) {
+        totalSessions += course.sessions.length;
+
+        const stats = getStudentStats(course);
+
+        totalStudentCourseRecords += stats.length;
+
+        for (const student of stats) {
+            attendanceSum += student.percentage;
+            attendanceCount++;
+
+            if (student.category === "Critical") critical++;
+            else if (student.category === "Warning") warning++;
+            else satisfactory++;
+        }
+    }
+
+    const average = attendanceCount > 0
+        ? attendanceSum / attendanceCount
+        : 0;
+
+    document.getElementById("totalCourses").textContent =
+        courses.length;
+
+    document.getElementById("totalSessions").textContent =
+        totalSessions;
+
+    document.getElementById("totalStudents").textContent =
+        totalStudentCourseRecords;
+
+    document.getElementById("overallAverage").textContent =
+        formatPercentage(average);
+
+    document.getElementById("criticalCount").textContent = critical;
+    document.getElementById("warningCount").textContent = warning;
+    document.getElementById("satisfactoryCount").textContent = satisfactory;
+}
+
+
+/* =========================================================
+   COURSE SUMMARY
+   ========================================================= */
+
+function renderCourseSummary(courses) {
+    const tbody = document.querySelector("#courseSummary tbody");
+    tbody.innerHTML = "";
+
+    for (const course of courses) {
+        const stats = getStudentStats(course);
+
+        let critical = 0;
+        let warning = 0;
+        let satisfactory = 0;
+        let sum = 0;
+
+        for (const student of stats) {
+            sum += student.percentage;
+
+            if (student.category === "Critical") critical++;
+            else if (student.category === "Warning") warning++;
+            else satisfactory++;
+        }
+
+        const average = stats.length > 0 ? sum / stats.length : 0;
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td class="left"><strong>${escapeHTML(course.course)}</strong></td>
+            <td>${course.sessions.length}</td>
+            <td>${stats.length}</td>
+            <td>${critical}</td>
+            <td>${warning}</td>
+            <td>${satisfactory}</td>
+            <td>${formatPercentage(average)}</td>
+        `;
+
+        tbody.appendChild(tr);
+    }
+}
+
+
+/* =========================================================
+   STUDENT ATTENDANCE REPORT
+   ========================================================= */
+
+function renderStudentReport() {
+    if (!dashboardLoaded) return;
+
+    const facultyCourses = getFacultyCourses(currentFaculty);
+
+    const selectedCourse =
+        document.getElementById("courseFilter").value;
+
+    const selectedCategory =
+        document.getElementById("categoryFilter").value;
+
+    const searchText =
+        document.getElementById("studentFilter")
+        .value.trim().toLowerCase();
+
+    const tbody = document.querySelector("#studentReport tbody");
+    tbody.innerHTML = "";
+
+    let displayed = 0;
+
+    for (const course of facultyCourses) {
+        if (
+            selectedCourse !== "ALL" &&
+            selectedCourse !== course.course
+        ) {
+            continue;
+        }
+
+        const stats = getStudentStats(course);
+
+        for (const student of stats) {
+            if (
+                selectedCategory !== "ALL" &&
+                student.category !== selectedCategory
+            ) {
+                continue;
+            }
+
+            if (
+                searchText &&
+                !student.student.toLowerCase().includes(searchText)
+            ) {
+                continue;
+            }
+
+            const tr = document.createElement("tr");
+
+            tr.innerHTML = `
+                <td class="left">${escapeHTML(student.student)}</td>
+                <td>${escapeHTML(student.course)}</td>
+                <td>${student.attended}</td>
+                <td>${student.total}</td>
+                <td>${formatPercentage(student.percentage)}</td>
+                <td>${categoryHTML(student.category)}</td>
+            `;
+
+            tbody.appendChild(tr);
+            displayed++;
+        }
+    }
+
+    document.getElementById("reportCount").textContent =
+        "Showing " + displayed + " student-course record(s).";
+}
+
+
+/* =========================================================
+   GENERATE COURSE-WISE ATTENDANCE REGISTER
+   ========================================================= */
+
+function generateRegister() {
+    if (!dashboardLoaded) {
+        alert("Load the dashboard first.");
+        return;
+    }
+
+    const selectedCourse =
+        document.getElementById("registerCourse").value;
+
+    const course = courseData.get(selectedCourse);
+
+    if (!course || !course.facultyIds.has(currentFaculty)) {
+        alert("The selected course is not assigned to this Faculty ID.");
+        return;
+    }
+
+    const students = getStudentStats(course);
+
+    const sessions = course.sessions;
+
+    document.getElementById("registerTitle").textContent =
+        "Course Code: " + course.course;
+
+    document.getElementById("registerFaculty").textContent =
+        "Faculty ID: " + currentFaculty;
+
+    document.getElementById("registerDate").textContent =
+        "Report Generation Date: " +
+        new Date().toLocaleDateString("en-IN");
+
+    const table = document.getElementById("registerTable");
+    table.innerHTML = "";
+
+    // Table header.
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    const fixedHeaders = [
+        "S. No.",
+        "Student Roll Number"
+    ];
+
+    for (const header of fixedHeaders) {
+        const th = document.createElement("th");
+        th.textContent = header;
+        headerRow.appendChild(th);
+    }
+
+    sessions.forEach((session, index) => {
+        const th = document.createElement("th");
+
+        th.textContent =
+            formatDate(session.date) +
+            "\n(" + (index + 1) + ")";
+
+        headerRow.appendChild(th);
+    });
+
+    const finalHeaders = [
+        "Attended",
+        "Missed",
+        "Total Classes",
+        "Attendance (%)"
+    ];
+
+    for (const header of finalHeaders) {
+        const th = document.createElement("th");
+        th.textContent = header;
+        headerRow.appendChild(th);
+    }
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    // Table body.
+    const tbody = document.createElement("tbody");
+
+    students.forEach((student, index) => {
+        const tr = document.createElement("tr");
+
+        addCell(tr, index + 1);
+        addCell(tr, student.student, true);
+
+        for (const session of sessions) {
+            addCell(
+                tr,
+                session.students.has(student.student) ? "P" : "A"
+            );
+        }
+
+        addCell(tr, student.attended);
+        addCell(tr, student.missed);
+        addCell(tr, student.total);
+        addCell(tr, formatPercentage(student.percentage));
+
+        tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+
+    document.getElementById("printArea").classList.remove("hidden");
+
+    document.getElementById("printArea").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+
+function addCell(row, value, leftAlign = false) {
+    const td = document.createElement("td");
+    td.textContent = value;
+
+    if (leftAlign) {
+        td.className = "left";
+    }
+
+    row.appendChild(td);
+}
+
+
+/* =========================================================
+   SAFE HTML OUTPUT
+   ========================================================= */
+
+function escapeHTML(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+/* =========================================================
+   STATUS MESSAGE
+   ========================================================= */
+
+function setStatus(message, isError = false, isSuccess = false) {
+    const status = document.getElementById("status");
+
+    status.textContent = message;
+    status.className = "";
+
+    if (isError) status.classList.add("error");
+    if (isSuccess) status.classList.add("success");
+}
+
+
+/* =========================================================
+   ENTER KEY SUPPORT
+   ========================================================= */
+
+document.getElementById("facultyId")
+    .addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            loadDashboard();
+        }
+    });
+
+</script>
+</body>
+</html>
